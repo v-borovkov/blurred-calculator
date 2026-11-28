@@ -6,9 +6,7 @@ static void format_number_clean(double val, char *buf, size_t len)
     if (fabs(val - round(val)) < 1e-11 && fabs(val) < 1e14)
         g_snprintf(buf, len, "%.0f", round(val));
     else
-    {
         g_snprintf(buf, len, "%.10g", val);
-    }
 }
 
 static void on_history_item_clicked(GtkButton *btn, gpointer user_data)
@@ -32,9 +30,10 @@ static void append_history_entry(CalcState *state, const char *expr, const char 
     GtkWidget *row = gtk_button_new_with_label(lbl);
     g_free(lbl);
     gtk_widget_add_css_class(row, "calc-hist-btn");
+    gtk_widget_set_halign(row, GTK_ALIGN_END);
     g_object_set_data_full(G_OBJECT(row), "hist-val", g_strdup(res_str), g_free);
     g_signal_connect(row, "clicked", G_CALLBACK(on_history_item_clicked), state);
-    gtk_box_prepend(GTK_BOX(state->history_list), row);
+    gtk_box_append(GTK_BOX(state->history_list), row);
 }
 
 static void evaluate_current(CalcState *state, gboolean record_history)
@@ -235,18 +234,26 @@ void activate_calc(GtkApplication *app, gpointer user_data)
     gtk_window_handle_set_child(GTK_WINDOW_HANDLE(wh), header);
     gtk_box_append(GTK_BOX(root), wh);
 
-    /* Display Card */
+    /* Display Card (with In-Display Scrollable History Tape at Top) */
     GtkWidget *disp_ov = gtk_overlay_new();
     GtkWidget *disp_bg = gtk_drawing_area_new();
     gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(disp_bg), on_draw_calc_card, NULL, NULL);
     blurred_theme_register_canvas(disp_bg);
     gtk_overlay_set_child(GTK_OVERLAY(disp_ov), disp_bg);
 
-    GtkWidget *disp_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+    GtkWidget *disp_box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_widget_set_margin_start(disp_box, 16);
     gtk_widget_set_margin_end(disp_box, 16);
-    gtk_widget_set_margin_top(disp_box, 12);
+    gtk_widget_set_margin_top(disp_box, 10);
     gtk_widget_set_margin_bottom(disp_box, 12);
+
+    GtkWidget *h_scroll = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(h_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_size_request(h_scroll, -1, 58);
+    GtkWidget *h_list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_valign(h_list, GTK_ALIGN_END);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(h_scroll), h_list);
+    state->history_list = h_list;
 
     GtkWidget *entry = gtk_entry_new();
     gtk_entry_set_alignment(GTK_ENTRY(entry), 1.0f);
@@ -257,19 +264,18 @@ void activate_calc(GtkApplication *app, gpointer user_data)
     state->expr_entry = entry;
 
     GtkWidget *res_lbl = gtk_label_new("0");
-    gtk_widget_set_halign(res_lbl, GTK_ALIGN_END);
-    gtk_label_set_selectable(GTK_LABEL(res_lbl), TRUE);
-    gtk_widget_add_css_class(res_lbl, "calc-result-label");
-    state->result_label = res_lbl;
 
-    gtk_box_append(GTK_BOX(disp_box), entry);
-    gtk_box_append(GTK_BOX(disp_box), res_lbl);
-    gtk_overlay_add_overlay(GTK_OVERLAY(disp_ov), disp_box);
-    gtk_overlay_set_measure_overlay(GTK_OVERLAY(disp_ov), disp_box, TRUE);
-    gtk_box_append(GTK_BOX(root), disp_ov);
-
-    /* Collapsible Scientific Keys */
-
+gtk_widget_set_halign(res_lbl, GTK_ALIGN_END);
+gtk_label_set_selectable(GTK_LABEL(res_lbl), TRUE);
+gtk_widget_add_css_class(res_lbl, "calc-result-label");
+state->result_label = res_lbl;
+gtk_box_append(GTK_BOX(disp_box), h_scroll);
+gtk_box_append(GTK_BOX(disp_box), entry);
+gtk_box_append(GTK_BOX(disp_box), res_lbl);
+gtk_overlay_add_overlay(GTK_OVERLAY(disp_ov), disp_box);
+gtk_overlay_set_measure_overlay(GTK_OVERLAY(disp_ov), disp_box, TRUE);
+gtk_box_append(GTK_BOX(root), disp_ov);
+/* Collapsible Scientific Keys */
 GtkWidget *rev = gtk_revealer_new();
 gtk_revealer_set_transition_type(GTK_REVEALER(rev), GTK_REVEALER_TRANSITION_TYPE_SLIDE_DOWN);
 GtkWidget *sci_grid = gtk_grid_new();
@@ -308,14 +314,6 @@ make_key_btn(keys[i].l, keys[i].t, keys[i].css, state),
 i % 4, i / 4, 1, 1);
 }
 gtk_box_append(GTK_BOX(root), grid);
-/* Recent Tape Scrollbar */
-GtkWidget *h_scroll = gtk_scrolled_window_new();
-gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(h_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-gtk_widget_set_size_request(h_scroll, -1, 64);
-GtkWidget *h_list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(h_scroll), h_list);
-state->history_list = h_list;
-gtk_box_append(GTK_BOX(root), h_scroll);
 gtk_overlay_add_overlay(GTK_OVERLAY(overlay), root);
 gtk_overlay_set_measure_overlay(GTK_OVERLAY(overlay), root, TRUE);
 gtk_window_set_child(GTK_WINDOW(win), overlay);
