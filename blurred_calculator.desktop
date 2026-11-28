@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Blurred Calculator
+Comment=Frosted Superellipse Standard & Scientific Calculator
+Exec=blurred_calculator
+Icon=/usr/local/share/icons/hicolor/scalable/apps/blurred_calculator.svg
+Categories=Utility;Calculator;
+Terminal=false
