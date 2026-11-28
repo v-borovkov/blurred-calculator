@@ -21,6 +21,18 @@ static void on_history_item_clicked(GtkButton *btn, gpointer user_data)
     }
 }
 
+static gboolean scroll_history_bottom_idle(gpointer user_data)
+{
+    GtkWidget *scroll = GTK_WIDGET(user_data);
+    if (GTK_IS_SCROLLED_WINDOW(scroll))
+    {
+        GtkAdjustment *vadj = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scroll));
+        if (vadj)
+            gtk_adjustment_set_value(vadj, gtk_adjustment_get_upper(vadj));
+    }
+    return G_SOURCE_REMOVE;
+}
+
 static void append_history_entry(CalcState *state, const char *expr, const char *res_str)
 {
     if (!state || !state->history_list)
@@ -34,6 +46,9 @@ static void append_history_entry(CalcState *state, const char *expr, const char 
     g_object_set_data_full(G_OBJECT(row), "hist-val", g_strdup(res_str), g_free);
     g_signal_connect(row, "clicked", G_CALLBACK(on_history_item_clicked), state);
     gtk_box_append(GTK_BOX(state->history_list), row);
+    GtkWidget *scroll = gtk_widget_get_ancestor(state->history_list, GTK_TYPE_SCROLLED_WINDOW);
+    if (scroll)
+        g_idle_add(scroll_history_bottom_idle, scroll);
 }
 
 static void evaluate_current(CalcState *state, gboolean record_history)
