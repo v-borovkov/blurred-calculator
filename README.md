@@ -1,5 +1,7 @@
 # Blurred Calculator
 
+> **Note:** Blurred Calculator is currently in **alpha**. While core features and automated tests are in place, please report any compositor-specific quirks or edge cases via GitHub Issues.
+
 Frosted superellipse standard & scientific calculator for the **Blurred Desktop Suite** on Wayfire/Wayland.
 
 ## Features
