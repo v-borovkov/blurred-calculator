@@ -315,7 +315,7 @@ gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
 gtk_grid_set_row_homogeneous(GTK_GRID(grid), TRUE);
 gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
 gtk_widget_set_vexpand(grid, TRUE);
-static const struct { const char *l; const char *t; const char *css; } keys = {
+static const struct { const char *l; const char *t; const char *css; } keys[20] = {
 {"AC", "AC", "op"}, {"(", "(", "op"}, {")", ")", "op"}, {"÷", "÷", "op"},
 {"7", "7", ""},    {"8", "8", ""},    {"9", "9", ""},    {"×", "×", "op"},
 {"4", "4", ""},    {"5", "5", ""},    {"6", "6", ""},    {"−", "−", "op"},
